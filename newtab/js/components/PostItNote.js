@@ -428,8 +428,7 @@ class PostItManager {
         height
       ),
       content: [
-        '<strong>Welcome to Note Tab</strong>',
-        'A few tips to get started:',
+        '<strong>Useful Tips</strong>',
         '',
         '<strong>Notes</strong>',
         '• Add note (or Alt+A) to create one',
