@@ -167,6 +167,9 @@ body.dragging-blob .post-it * {
 }
 
 .postit-trash-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   background: transparent;
   color: rgba(0, 0, 0, 0.55);

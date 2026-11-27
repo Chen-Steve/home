@@ -35,12 +35,6 @@ class CanvasScene {
     }
   }
 
-  unbindActivityListeners() {
-    for (const event of CanvasScene.ACTIVITY_EVENTS) {
-      document.removeEventListener(event, this.boundOnActivity);
-    }
-  }
-
   onUserActivity() {
     this.lastInteractionTime = Date.now();
     if (this.isIdlePaused && !document.hidden && !this.prefersReducedMotion()) {
@@ -60,18 +54,6 @@ class CanvasScene {
   shouldPauseForIdle() {
     return Date.now() - this.lastInteractionTime >= CanvasScene.IDLE_TIMEOUT_MS &&
       this.isBlobAtRest();
-  }
-
-  getEffectiveFrameInterval() {
-    return this.mainBlob.isDragging ? 1000 / 60 : this.frameInterval;
-  }
-
-  get width() {
-    return this.viewSize;
-  }
-
-  get height() {
-    return this.viewSize;
   }
 
   prefersReducedMotion() {
@@ -122,9 +104,7 @@ class CanvasScene {
   }
 
   drawFrame() {
-    const w = this.width;
-    const h = this.height;
-    this.ctx.clearRect(0, 0, w, h);
+    this.ctx.clearRect(0, 0, this.viewSize, this.viewSize);
     this.mainBlob.draw(this.ctx);
   }
 
@@ -135,7 +115,7 @@ class CanvasScene {
       return;
     }
 
-    const interval = this.getEffectiveFrameInterval();
+    const interval = this.mainBlob.isDragging ? 1000 / 60 : this.frameInterval;
     if (this.lastFrameTime && timestamp - this.lastFrameTime < interval) {
       const wait = interval - (timestamp - this.lastFrameTime);
       if (wait > 4) {
@@ -154,12 +134,5 @@ class CanvasScene {
     this.mainBlob.update();
     this.drawFrame();
     this.rafId = requestAnimationFrame(this.boundAnimate);
-  }
-
-  destroy() {
-    this.stop();
-    window.removeEventListener('resize', this.debouncedResize);
-    this.unbindActivityListeners();
-    this.mainBlob.unbindPointerEvents();
   }
 }

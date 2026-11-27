@@ -5,6 +5,7 @@
   text-align: right;
   font-size: 6rem;
   font-weight: 300;
+  font-variant-numeric: tabular-nums;
   padding: 5px 15px;
   margin-top: 10px;
   margin-bottom: 1rem;
@@ -15,9 +16,6 @@
   -webkit-text-fill-color: transparent;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
   user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
 }
 
 @media screen and (max-width: 768px) {

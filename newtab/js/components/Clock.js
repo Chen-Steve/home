@@ -2,17 +2,16 @@ class Clock {
   constructor() {
     this.timeElement = document.getElementById('time');
     this.timerId = null;
-    this.init();
-  }
-
-  init() {
-    if (this.timeElement) {
-      this.startClock();
-    }
+    this.lastText = '';
+    this.timeFormatter = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
+    if (this.timeElement) this.startClock();
   }
 
   updateTime() {
-    this.timeElement.textContent = new Date().toLocaleTimeString();
+    const text = this.timeFormatter.format(Date.now());
+    if (text === this.lastText) return;
+    this.lastText = text;
+    this.timeElement.textContent = text;
   }
 
   startClock() {
@@ -30,9 +29,5 @@ class Clock {
       clearTimeout(this.timerId);
       this.timerId = null;
     }
-  }
-
-  destroy() {
-    this.stopClock();
   }
 }

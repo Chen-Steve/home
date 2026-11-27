@@ -2,21 +2,11 @@ const CHROME_TRAY_STORAGE_KEY = 'chromeTrayCollapsed';
 
 class ChromeTray {
   constructor() {
-    this.collapsed = this.loadCollapsed();
+    this.collapsed = formatters.readStorage(CHROME_TRAY_STORAGE_KEY, 1) !== 0;
     this.createTray();
     this.collectButtons();
     this.applyCollapsed(this.collapsed, { save: false });
     this.toggleButton.addEventListener('click', () => this.toggle());
-  }
-
-  loadCollapsed() {
-    try {
-      const saved = localStorage.getItem(CHROME_TRAY_STORAGE_KEY);
-      if (saved === null) return true;
-      return saved === '1';
-    } catch (_) {
-      return true;
-    }
   }
 
   createTray() {
@@ -56,13 +46,7 @@ class ChromeTray {
     this.tools.setAttribute('aria-hidden', String(collapsed));
 
     if (collapsed) window.shortcutsMenu?.close();
-    if (save) {
-      try {
-        localStorage.setItem(CHROME_TRAY_STORAGE_KEY, collapsed ? '1' : '0');
-      } catch (e) {
-        console.warn('Failed to save toolbar state:', e.message);
-      }
-    }
+    if (save) formatters.writeStorage(CHROME_TRAY_STORAGE_KEY, collapsed ? 1 : 0);
   }
 
   toggle() {

@@ -4,7 +4,6 @@ const QUICK_LINKS_STORAGE_VERSION = 1;
 class QuickLinks {
   constructor() {
     this.links = this.loadLinks();
-    this.editingId = null;
     this.container = null;
     this.dialog = null;
 
@@ -165,6 +164,7 @@ class QuickLinks {
       img.src = favicon;
       img.alt = '';
       img.loading = 'lazy';
+      img.decoding = 'async';
       img.setAttribute('draggable', 'false');
       img.addEventListener('error', () => {
         iconWrap.innerHTML = Icons.globe(20);
@@ -207,7 +207,6 @@ class QuickLinks {
       }
     });
 
-    tile.addEventListener('contextmenu', (e) => e.preventDefault());
     tile.addEventListener('dragstart', (e) => e.preventDefault());
   }
 
@@ -266,19 +265,15 @@ class QuickLinks {
     });
   }
 
-  openDialog(link = null) {
-    this.editingId = link ? link.id : null;
-    this.dialog.querySelector('.quick-link-dialog-title').textContent =
-      link ? 'Edit shortcut' : 'Add shortcut';
-    this.nameInput.value = link ? link.name : '';
-    this.urlInput.value = link ? link.url : '';
+  openDialog() {
+    this.nameInput.value = '';
+    this.urlInput.value = '';
     this.dialog.classList.add('show');
     this.urlInput.focus();
   }
 
   closeDialog() {
     this.dialog.classList.remove('show');
-    this.editingId = null;
   }
 
   submitDialog() {
@@ -288,18 +283,11 @@ class QuickLinks {
       return;
     }
     const name = this.nameInput.value.trim() || this.hostnameOf(url);
-    const normalizedUrl = this.normalizeUrl(url);
-
-    if (this.editingId) {
-      const existing = this.links.find((l) => l.id === this.editingId);
-      if (existing) {
-        existing.name = name;
-        existing.url = normalizedUrl;
-      }
-    } else {
-      this.links.push({ id: this.generateId(), name, url: normalizedUrl });
-    }
-
+    this.links.push({
+      id: this.generateId(),
+      name,
+      url: this.normalizeUrl(url)
+    });
     this.saveLinks();
     this.render();
     this.closeDialog();

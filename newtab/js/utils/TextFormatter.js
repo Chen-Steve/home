@@ -1,14 +1,7 @@
 class TextFormatter {
   constructor(element) {
     this.element = element;
-    this.initializeFontSize();
     this.element.addEventListener('keydown', (e) => this.handleKeydown(e));
-  }
-
-  initializeFontSize() {
-    if (!this.element.style.fontSize) {
-      this.element.style.fontSize = '16px';
-    }
   }
 
   handleKeydown(e) {
@@ -88,7 +81,7 @@ class TextFormatter {
 
   changeFontSize(change) {
     const currentSize = parseInt(window.getComputedStyle(this.element).fontSize, 10);
-    const newSize = formatters.clampFontSize(currentSize + change);
+    const newSize = formatters.clamp(currentSize + change, 12, 32);
     this.element.style.fontSize = `${newSize}px`;
     this.element.dispatchEvent(new CustomEvent('fontSizeChanged', {
       detail: { fontSizePx: newSize }

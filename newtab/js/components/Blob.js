@@ -25,6 +25,9 @@ class MainBlob {
     this.gradient = null;
     this.gradientCx = NaN;
     this.gradientCy = NaN;
+    this.pointer = { x: 0, y: 0 };
+    this.clamped = { x: 0, y: 0 };
+    this.dragRect = null;
   }
 
   onResize(width, height) {
@@ -43,32 +46,36 @@ class MainBlob {
 
     this.onPointerDown = (e) => {
       if (this.isDragging) return;
-      const { x, y } = this.getPointerPos(e);
+      this.dragRect = canvas.getBoundingClientRect();
+      const { x, y } = this.pointerFromEvent(e);
       const cx = this.centerX + this.dragOffsetX;
       const cy = this.centerY + this.dragOffsetY;
       const dx = x - cx;
       const dy = y - cy;
       const dist2 = dx * dx + dy * dy;
       const approxBlobRadius = this.radius + 30;
-      if (dist2 <= approxBlobRadius * approxBlobRadius) {
-        this.isDragging = true;
-        this.updateDrag({ x, y });
-        formatters.capturePointer(canvas, e);
-        canvas.addEventListener('pointermove', this.onPointerMove);
-        document.body.classList.add('dragging-blob');
-        e.preventDefault();
+      if (dist2 > approxBlobRadius * approxBlobRadius) {
+        this.dragRect = null;
+        return;
       }
+      this.isDragging = true;
+      this.updateDrag(this.pointer);
+      formatters.capturePointer(canvas, e);
+      canvas.addEventListener('pointermove', this.onPointerMove);
+      document.body.classList.add('dragging-blob');
+      e.preventDefault();
     };
 
     this.onPointerMove = (e) => {
       if (!this.isDragging) return;
-      this.updateDrag(this.getPointerPos(e));
+      this.updateDrag(this.pointerFromEvent(e));
       e.preventDefault();
     };
 
     this.onPointerUp = (e) => {
       if (!this.isDragging) return;
       this.isDragging = false;
+      this.dragRect = null;
       canvas.removeEventListener('pointermove', this.onPointerMove);
       formatters.releasePointer(canvas, e);
       document.body.classList.remove('dragging-blob');
@@ -77,14 +84,6 @@ class MainBlob {
     canvas.addEventListener('pointerdown', this.onPointerDown);
     canvas.addEventListener('pointerup', this.onPointerUp);
     canvas.addEventListener('pointercancel', this.onPointerUp);
-  }
-
-  unbindPointerEvents() {
-    const canvas = this.scene.canvas;
-    canvas.removeEventListener('pointerdown', this.onPointerDown);
-    canvas.removeEventListener('pointermove', this.onPointerMove);
-    canvas.removeEventListener('pointerup', this.onPointerUp);
-    canvas.removeEventListener('pointercancel', this.onPointerUp);
   }
 
   update() {
@@ -139,12 +138,12 @@ class MainBlob {
     ctx.fill();
   }
 
-  getPointerPos(evt) {
-    const rect = this.scene.canvas.getBoundingClientRect();
-    return {
-      x: evt.clientX - rect.left,
-      y: evt.clientY - rect.top,
-    };
+  pointerFromEvent(evt) {
+    const rect = this.dragRect;
+    const point = this.pointer;
+    point.x = evt.clientX - rect.left;
+    point.y = evt.clientY - rect.top;
+    return point;
   }
 
   updateDrag(pointer) {
@@ -156,11 +155,17 @@ class MainBlob {
   }
 
   clampVector(x, y, maxLength) {
+    const out = this.clamped;
     const lengthSq = x * x + y * y;
     const maxSq = maxLength * maxLength;
-    if (lengthSq <= maxSq || lengthSq === 0) return { x, y };
-    const length = Math.sqrt(lengthSq);
-    const scale = maxLength / length;
-    return { x: x * scale, y: y * scale };
+    if (lengthSq <= maxSq || lengthSq === 0) {
+      out.x = x;
+      out.y = y;
+      return out;
+    }
+    const scale = maxLength / Math.sqrt(lengthSq);
+    out.x = x * scale;
+    out.y = y * scale;
+    return out;
   }
 }

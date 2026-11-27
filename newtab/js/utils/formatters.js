@@ -15,7 +15,6 @@ const formatters = {
       clearTimeout(timeout);
       timeout = null;
     };
-    executedFunction.pending = () => timeout != null;
     return executedFunction;
   },
 
@@ -25,10 +24,6 @@ const formatters = {
     const upper = Number(max);
     if (!Number.isFinite(numeric)) return lower;
     return Math.min(Math.max(numeric, lower), upper);
-  },
-
-  clampFontSize(size, min = 12, max = 32) {
-    return formatters.clamp(size, min, max);
   },
 
   clampToViewport(x, y, width, height) {
@@ -84,6 +79,7 @@ const formatters = {
     let dragging = false;
     let gesture = 0;
 
+    element.addEventListener('contextmenu', (e) => e.preventDefault());
     element.addEventListener('pointerdown', (e) => {
       if (dragging || e.button !== button) return;
       if (ignore && e.target.closest(ignore)) return;

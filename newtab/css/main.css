@@ -45,15 +45,11 @@ body {
   color: var(--color-fg);
   font-family: 'NationalPark', var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 .icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   flex-shrink: 0;
-  line-height: 1;
 }
 
 .icon-btn {
@@ -90,7 +86,6 @@ body {
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: var(--z-background);
-  pointer-events: auto;
   touch-action: none;
 }
 

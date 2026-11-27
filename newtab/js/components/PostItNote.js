@@ -308,10 +308,6 @@ class PostItManager {
         this.saveNotes();
       }
     });
-
-    noteElement.addEventListener('contextmenu', (e) => {
-      e.preventDefault();
-    });
   }
 
   setupNoteEvents(noteElement, note) {
@@ -479,7 +475,6 @@ class PostItManager {
       this.saveNotes();
     }
     this.updateTrashButton();
-    this.renderTrashDialog();
   }
 
   moveNoteToTrash(note, noteElement = null) {
@@ -512,17 +507,18 @@ class PostItManager {
   }
 
   openTrashDialog() {
-    this.renderTrashDialog();
     this.trashDialog.classList.add('show');
+    this.renderTrashDialog();
     this.trashDialog.querySelector('.postit-trash-close').focus();
   }
 
   closeTrashDialog() {
     this.trashDialog.classList.remove('show');
+    this.trashList.replaceChildren();
   }
 
   renderTrashDialog() {
-    if (!this.trashList) return;
+    if (!this.trashList || !this.trashDialog.classList.contains('show')) return;
     const deletedIds = new Set(this.deletedNotes.map((note) => note.id));
     this.selectedDeletedNoteIds = new Set(
       [...this.selectedDeletedNoteIds].filter((id) => deletedIds.has(id))

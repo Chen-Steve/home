@@ -102,17 +102,8 @@ class SearchBar {
 
   bringToFront() {
     const manager = window.postItManager;
-    if (manager && typeof manager.topZIndex === 'number') {
-      manager.topZIndex += 1;
-      this.bar.style.zIndex = String(manager.topZIndex);
-      return;
-    }
-    const base = parseInt(
-      getComputedStyle(document.documentElement).getPropertyValue('--z-ui'),
-      10
-    ) || 1000;
-    this.topZIndex = (this.topZIndex || base) + 1;
-    this.bar.style.zIndex = String(this.topZIndex);
+    manager.topZIndex += 1;
+    this.bar.style.zIndex = String(manager.topZIndex);
   }
 
   toggle() {
@@ -139,7 +130,6 @@ class SearchBar {
         this.saveState();
       }
     });
-    this.bar.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
   bindEvents() {
