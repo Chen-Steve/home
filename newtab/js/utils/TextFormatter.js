@@ -22,7 +22,10 @@ class TextFormatter {
     if (!selection || selection.rangeCount === 0) return;
 
     const range = selection.getRangeAt(0);
-    if (range.collapsed) return;
+    if (range.collapsed || !this.element.contains(range.commonAncestorContainer)) return;
+
+    const start = this.textOffset(range.startContainer, range.startOffset);
+    const end = this.textOffset(range.endContainer, range.endOffset);
 
     const parentTag = this.getParentWithTag(range.commonAncestorContainer, tagName);
     if (parentTag) {
@@ -38,11 +41,39 @@ class TextFormatter {
       }
     }
 
+    this.selectTextOffsets(start, end);
+  }
+
+  textOffset(node, offset) {
+    const range = document.createRange();
+    range.setStart(this.element, 0);
+    range.setEnd(node, offset);
+    return range.toString().length;
+  }
+
+  selectTextOffsets(start, end) {
+    const startPos = this.positionAt(start);
+    const endPos = this.positionAt(end);
+    const range = document.createRange();
+    range.setStart(startPos.node, startPos.offset);
+    range.setEnd(endPos.node, endPos.offset);
+    const selection = window.getSelection();
     selection.removeAllRanges();
-    const newRange = document.createRange();
-    newRange.selectNodeContents(this.element);
-    selection.addRange(newRange);
-    selection.collapseToEnd();
+    selection.addRange(range);
+  }
+
+  positionAt(target) {
+    const walker = document.createTreeWalker(this.element, NodeFilter.SHOW_TEXT);
+    let remaining = target;
+    let last = null;
+    let node;
+    while ((node = walker.nextNode())) {
+      last = node;
+      if (remaining <= node.length) return { node, offset: remaining };
+      remaining -= node.length;
+    }
+    if (last) return { node: last, offset: last.length };
+    return { node: this.element, offset: this.element.childNodes.length };
   }
 
   getParentWithTag(node, tagName) {

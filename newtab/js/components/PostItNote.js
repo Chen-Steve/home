@@ -435,14 +435,14 @@ class PostItManager {
         '• Add note (or Alt+A) to create one',
         '• Right-click and drag to move',
         '• Drag the bottom-right corner to resize',
-        '• Enter starts a new line',
+        '• Enter for a new line',
         '',
         '<strong>Search &amp; shortcuts</strong>',
-        '• Alt+F opens search — right-click to move it',
+        '• Alt+F opens search, right-click to move it',
         '• Ctrl+S adds a website shortcut you can drag around',
         '',
         '<strong>Tools</strong>',
-        '• The arrow in the bottom-left shows search, trash, and keyboard shortcuts',
+        '• Bottom left button.',
         '',
         'Delete this note whenever you like.'
       ].join('<br>')
